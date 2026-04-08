@@ -1,0 +1,105 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id           String        @id
+  balance Decimal @default(0)
+  timeInVoice  BigInt        @default(0)
+  warn         Int           @default(0)
+  isBan        Boolean       @default(false)
+  isMarry      Boolean       @default(false)
+  level        Int           @default(0)
+  messageCount BigInt        @default(0)
+  isMute       Boolean       @default(false)
+  xp           BigInt   @default(0)
+  recruitApps  Application[] @relation("RecruitApplications")
+  callTakenApplications Application[] @relation("CallTakenApplications")
+  applications Application[] @relation("UserApplications")
+  roles        Role[]
+  selling      Selling[]
+}
+
+model Market {
+  id      BigInt   @id @default(autoincrement())
+  name    String
+  price   Decimal
+  selling Selling[]
+
+  roleId  String?
+  role    Role?    @relation(fields: [roleId], references: [id])
+}
+
+model Role {
+  id     String   @id
+  userId String
+  price  Decimal   @default(0)
+  name   String
+  color  String
+  user   User     @relation(fields: [userId], references: [id])
+
+  markets Market[]
+}
+
+model Selling {
+  id        BigInt   @id @default(autoincrement())
+  userId    String
+  marketId  BigInt
+  createdAt DateTime @default(now())
+  market    Market   @relation(fields: [marketId], references: [id])
+  user      User     @relation(fields: [userId], references: [id])
+}
+
+model Application {
+  id            BigInt   @id @default(autoincrement())
+  userId        String
+  name          String
+  age           Int
+  target        String
+  link          String
+  howToKnow     String
+  isAccepted Boolean?
+  createdAt     DateTime @default(now())
+  sourceMessageUrl String?
+  reason        String?
+  recruitId     String?
+  recruit       User?    @relation("RecruitApplications", fields: [recruitId], references: [id])
+  callTakenById String?
+  callTakenAt   DateTime?
+  callTakenBy   User?    @relation("CallTakenApplications", fields: [callTakenById], references: [id])
+  user          User     @relation("UserApplications", fields: [userId], references: [id])
+}
+
+model Streamer {
+  id            Int      @id @default(autoincrement())
+  guildId       String
+  discordUserId String
+  twitchLogin   String
+  twitchUrl     String
+  isLive        Boolean  @default(false)
+  createdAt     DateTime @default(now())
+}
+
+model WeeklyFeeSettings {
+  id    Int @id @default(1)
+  price Int
+}
+
+model WeeklyFeePayment {
+  userId    String @id
+  paidFrom  DateTime
+  totalPaid Int
+  updatedAt DateTime @updatedAt
+}
+
+model BotMessage {
+  type      String @id
+  messageId String
+  channelId String
+}
+
